@@ -1,0 +1,80 @@
+import {catalog,cats,included} from './catalog.js'
+import {unlockBundle} from './box.js'
+const $=s=>document.querySelector(s)
+const access=$('#access'),detail=$('#detail'),feedback=$('#feedback'),keyInput=$('#key')
+const hash=new URLSearchParams(location.hash.slice(1)).get('open')
+if(hash||location.search)history.replaceState(null,'',location.pathname)
+const views=[['hero','Белладжо, озеро Комо'],[1,'Флоренция, Тоскана'],[2,'Венеция, Венето'],[0,'Милан, Ломбардия']]
+let slide=0
+function go(dir){
+ slide=(slide+dir+views.length)%views.length
+ const [src,text]=views[slide]
+ $('.heroImage').src=`assets/${src}.webp`
+ $('.heroImage').alt=$('#caption').textContent=text
+}
+$('#next').onclick=()=>go(1)
+$('#prev').onclick=()=>go(-1)
+const all=Object.values(catalog)
+const top=['roof','view','venice','beach','stairs','duomo']
+const options=[...top.map(k=>catalog[k]),...all.filter(p=>!top.includes(p.id))]
+for(const c of new Set(all.map(p=>p.city)))$('#city').add(new Option(c,c))
+cats.forEach((s,i)=>$('#category').add(new Option(s,i)))
+const price=p=>included[p.id]?'По билету музея':p.price?'≈ '+p.price+' '+(p.currency==='EUR'?'€':'zł'):'Бесплатно'
+const stats=p=>`${p.min} мин · ${price(p)}${p.book?' · Бронь':''}`
+let results=[],count=12
+function draw(reset=true){
+ if(reset)count=12
+ const city=$('#city').value,cat=$('#category').value,query=$('#search').value.toLowerCase().trim()
+ results=options.filter(p=>(!city||p.city===city)&&(!cat||p.tags.includes(+cat))&&[p.title,p.original,p.city,p.desc].join(' ').toLowerCase().includes(query))
+ $('.count').textContent=results.length?'Найдено мест и занятий · '+results.length:'Ничего не нашли. Попробуйте другой город или уберите фильтр.'
+ $('#grid').innerHTML=results.slice(0,count).map(p=>`<button class="card" data-id="${p.id}"><div class="scene"><img loading="lazy" src="assets/${p.img}.webp" alt=""><span>${p.city}</span></div><h3>${p.title}</h3><small>${stats(p)}</small></button>`).join('')
+ $('#more').hidden=count>=results.length
+}
+$('#more').onclick=()=>{count+=12;draw(false)}
+for(const sel of ['#search','#city','#category'])$(sel).oninput=()=>draw()
+$('#grid').onclick=e=>{const card=e.target.closest('[data-id]');if(card)showPlace(catalog[card.dataset.id])}
+function showPlace(p){
+ const coords=p.coords.join(',')
+ const link=(url,title)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`
+ $('article').innerHTML=`<img src="assets/${p.img}.webp" alt="${p.city}"><section><small>${p.city} · ${cats[p.tags[0]]}</small><h2>${p.title}</h2><i>${p.original}</i><p>${p.desc}</p><strong>${stats(p)}</strong><small>Ориентир за человека. Перед поездкой уточните цены и время работы.</small><div class="links">${link('https://www.google.com/maps/search/?api=1&query='+coords,'Google Maps')}${link('https://maps.apple.com/?q='+coords,'Apple Maps')}${p.url?link(p.url,'Сайт'):''}</div></section>`
+ detail.showModal();detail.scrollTop=0
+}
+for(const btn of document.querySelectorAll('.surprise'))btn.onclick=()=>{const a=results.length>0?results:all;showPlace(a[Math.floor(Math.random()*a.length)])}
+for(const btn of document.querySelectorAll('.x'))btn.onclick=()=>btn.closest('dialog').close()
+for(const btn of document.querySelectorAll('.enter'))btn.onclick=()=>access.showModal()
+access.onclose=()=>{keyInput.value='';feedback.textContent=''}
+async function enter(input){
+ const code=input.trim().split('#open=').at(-1)
+ keyInput.value=''
+ const btn=$('#unlock')
+ if(!access.open)access.showModal()
+ btn.disabled=true
+ feedback.textContent='Открываем поездку…'
+ try{
+  if(!crypto.subtle)throw Error('Для открытия нужен браузер с HTTPS.')
+  const r=await fetch('./trip.bin',{cache:'no-cache',credentials:'omit'})
+  if(!r.ok)throw Error('Не удалось загрузить план. Проверьте соединение и повторите.')
+  const {html,vault}=await unlockBundle(code,new Uint8Array(await r.arrayBuffer()))
+  if(!access.open)return
+  const doc=new DOMParser().parseFromString(html,'text/html')
+  const program=doc.querySelector('script')
+  if(!program)throw Error('Не удалось прочитать приложение.')
+  program.remove()
+  access.close()
+  window.ciaoVault=vault
+  document.head.replaceChildren(...doc.head.childNodes)
+  document.body.replaceChildren(...doc.body.childNodes)
+  const script=document.createElement('script')
+  script.textContent=program.textContent
+  document.body.append(script)
+  window.scrollTo(0,0)
+ }catch(e){
+  feedback.textContent=e.name==='OperationError'?'Код не подошёл. Сверьте его с личной ссылкой.':e.name==='TypeError'?'Не удалось загрузить поездку. Проверьте сеть.':e.message
+  btn.disabled=false
+ }
+}
+$('#keyform').onsubmit=e=>{e.preventDefault();enter(keyInput.value)}
+draw()
+if(hash)enter(hash)
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+
