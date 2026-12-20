@@ -1,7 +1,7 @@
 // Только общедоступные параметры отдельного проекта Supabase.
 export const connection=Object.freeze({
- project:'',
- publishable:''
+ project:'raaekdwjbpmqntipiifk',
+ publishable:'sb_publishable_lU1HsXi1IG0nc9QjsAY9QA_XZ30h66i'
 })
 export function projectURL({project,publishable}){
  if(!project&&!publishable)return ''

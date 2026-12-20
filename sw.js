@@ -1,4 +1,4 @@
-const cacheName='ciao-italia-2fe400c1f0471b1d'
+const cacheName='ciao-italia-04cf0d75e661a64e'
 const files=['./','./guide.css','./guide.js','./catalog.js','./gallery.js','./photographs.js','./insights.js','./box.js','./connection.js','./pin.js','./devices.js','./access.js','./trip.bin','./icon.svg','./manifest.webmanifest','./assets/hero.webp']
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files.map(file=>new Request(file,{cache:'reload'})))).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ciao-italia-')&&k!==cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))
