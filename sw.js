@@ -1,5 +1,5 @@
-const cacheName='ciao-italia-04cf0d75e661a64e'
-const files=['./','./guide.css','./guide.js','./catalog.js','./gallery.js','./photographs.js','./insights.js','./box.js','./connection.js','./pin.js','./devices.js','./access.js','./trip.bin','./icon.svg','./manifest.webmanifest','./assets/hero.webp']
+const cacheName='ciao-italia-a1849c385ea6bdd8'
+const files=['./','./guide.css','./guide.js','./catalog.js','./gallery.js','./photographs.js','./insights.js','./box.js','./connection.js','./pin.js','./devices.js','./access.js','./trip.bin','./icon.svg','./ciao-180.png','./ciao-192.png','./ciao-512.png','./manifest.webmanifest','./assets/hero.webp']
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files.map(file=>new Request(file,{cache:'reload'})))).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ciao-italia-')&&k!==cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))
 self.addEventListener('fetch',e=>{
