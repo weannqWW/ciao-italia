@@ -78,7 +78,7 @@ async function cloudVault(id,code,privateKey,familyKey,config){
  })
 }
 
-async function unlockBundle(code,bytes,config=connection){
+async function unlockBundle(code,bytes,config=connection,legacyToken=null){
  const match=/^([amp])\.([A-Za-z0-9_-]{43})$/.exec(code)
  if(!match)throw Error('Проверьте код или откройте личную ссылку.')
  const [,id,token]=match
@@ -87,7 +87,8 @@ async function unlockBundle(code,bytes,config=connection){
  const pageKey=await keyOf(await unseal(key,'ciao:wrap:'+id,bytes.subarray(offset,offset+60)))
  const html=str(await unseal(pageKey,'ciao:app:1',bytes.subarray(180)))
  const cloud=await cloudVault(id,code,key,pageKey,config)
- return {html,vault:profileVault(id,key,cloud)}
+ const localKey=legacyToken?await keyOf(decode(legacyToken)):key
+ return {html,vault:profileVault(id,localKey,cloud)}
 }
 function profileVault(id,key,cloud){
  const name='ciao-italia.'+id+'.state',scope='ciao:state:'+id
@@ -113,4 +114,4 @@ function profileVault(id,key,cloud){
   async decryptPhoto(ref,bytes){return new Blob([await unseal(key,'ciao:pic:'+id+':'+ref,bytes)],{type:'image/jpeg'})}
  })
 }
-export {encode,decode,keyOf,random,seal,unlockBundle}
+export {encode,decode,keyOf,random,seal,unseal,unlockBundle}

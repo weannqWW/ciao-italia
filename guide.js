@@ -1,14 +1,11 @@
 import {catalog,cats,included} from './catalog.js'
-import {unlockBundle} from './box.js'
+import {installAccess} from './access.js'
 import {installGallery,photoElement,galleryView,reviewNotes,activityBar,searchTerms} from './gallery.js'
 import {photoIndex} from './photographs.js'
-import {connection,projectURL} from './connection.js'
 installGallery()
 const $=s=>document.querySelector(s)
-const access=$('#access'),detail=$('#detail'),feedback=$('#feedback'),keyInput=$('#key')
-if(projectURL(connection))$('#connection').textContent='Личная ссылка открывает общий план семьи. Изменения передаются в зашифрованном виде.'
-const hash=new URLSearchParams(location.hash.slice(1)).get('open')
-if(hash||location.search)history.replaceState(null,'',location.pathname)
+const detail=$('#detail')
+installAccess()
 const views=[['hero','Белладжо, озеро Комо'],[1,'Флоренция, Тоскана'],[2,'Венеция, Венето'],[0,'Милан, Ломбардия']]
 let slide=0
 function go(dir){
@@ -55,40 +52,6 @@ function showPlace(p){
 }
 for(const btn of document.querySelectorAll('.surprise'))btn.onclick=()=>{const a=results.length>0?results:all;showPlace(a[Math.floor(Math.random()*a.length)])}
 for(const btn of document.querySelectorAll('.x'))btn.onclick=()=>btn.closest('dialog').close()
-for(const btn of document.querySelectorAll('.enter'))btn.onclick=()=>access.showModal()
-access.onclose=()=>{keyInput.value='';feedback.textContent=''}
-async function enter(input){
- const code=input.trim().split('#open=').at(-1)
- keyInput.value=''
- const btn=$('#unlock')
- if(!access.open)access.showModal()
- btn.disabled=true
- feedback.textContent='Открываем поездку…'
- try{
-  if(!crypto.subtle)throw Error('Для открытия нужен браузер с HTTPS.')
-  const r=await fetch('./trip.bin',{cache:'no-cache',credentials:'omit'})
-  if(!r.ok)throw Error('Не удалось загрузить план. Проверьте соединение и повторите.')
-  const {html,vault}=await unlockBundle(code,new Uint8Array(await r.arrayBuffer()))
-  if(!access.open)return
-  const doc=new DOMParser().parseFromString(html,'text/html')
-  const program=doc.querySelector('script')
-  if(!program)throw Error('Не удалось прочитать приложение.')
-  program.remove()
-  access.close()
-  window.ciaoVault=vault
-  document.head.replaceChildren(...doc.head.childNodes)
-  document.body.replaceChildren(...doc.body.childNodes)
-  const script=document.createElement('script')
-  script.textContent=program.textContent
-  document.body.append(script)
-  window.scrollTo(0,0)
- }catch(e){
-  feedback.textContent=e.name==='OperationError'?'Код не подошёл. Сверьте его с личной ссылкой.':e.name==='TypeError'?'Не удалось загрузить поездку. Проверьте сеть.':e.message
-  btn.disabled=false
- }
-}
-$('#keyform').onsubmit=e=>{e.preventDefault();enter(keyInput.value)}
 draw()
-if(hash)enter(hash)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})
 

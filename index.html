@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#263d30">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://upload.wikimedia.org https://thumb.wikimedia.org https://tile.openstreetmap.org; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://upload.wikimedia.org https://thumb.wikimedia.org https://tile.openstreetmap.org; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>CIAO! Family Travel</title>
 <link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="guide.css">
@@ -42,13 +42,34 @@
 </section>
 </main>
 <footer class="wrap"><b>CIAO! Family Travel</b><span>Цены ориентировочные, за одного человека. Фотографии Wikimedia Commons. Авторы, лицензии и полные кадры открываются в карточках. Панорамы на обложке созданы с помощью ИИ.</span></footer>
-<dialog id="access" aria-labelledby="accessTitle"><button class="x" aria-label="Закрыть">×</button>
-<form id="keyform"><div class="brand">CIAO<b>!</b></div><h2 id="accessTitle">Моя поездка</h2>
-<p>Откройте личную ссылку от организатора или вставьте её сюда.</p>
-<label>Ссылка или код<input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="250"></label>
-<button class="pill" id="unlock">Открыть план</button><p id="feedback" role="status"></p>
-<small id="connection">На GitHub Pages правки и фото остаются в этом браузере. Для совместных изменений нужен семейный сервер.</small>
-</form></dialog>
+<dialog id="access" aria-labelledby="accessTitle">
+<button class="x" aria-label="Закрыть" type="button">×</button>
+<form id="keyform" class="auth-panel">
+<div class="brand">CIAO<b>!</b></div>
+<h2 id="accessTitle" tabindex="-1">Моя поездка</h2>
+<section id="byLink">
+<p>Для первого входа на этом устройстве откройте личную ссылку от организатора или вставьте её ниже.</p>
+<label for="key">Личная ссылка</label>
+<input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="250" placeholder="Вставьте ссылку целиком">
+<button class="pill" id="continue" type="submit">Продолжить <span aria-hidden="true">→</span></button>
+<button type="button" class="auth-link" id="savedChoice" hidden>Вернуться к моим профилям</button>
+<small>После первого входа на личном устройстве будет достаточно четырёх цифр.</small>
+</section>
+<section id="byPin" hidden>
+<div id="localProfiles" role="group" aria-label="Профили этого устройства"></div>
+<label for="pin" id="pinLabel">Личный PIN</label>
+<input id="pin" dir="ltr" type="password" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" spellcheck="false" aria-describedby="feedback" maxlength="4" placeholder="····">
+<label id="saveChoice"><input type="checkbox" id="remember" checked><span>Запомнить профиль<small>Только на личном устройстве</small></span></label>
+<button class="pill" id="unlock" type="submit">Открыть поездку <span aria-hidden="true">→</span></button>
+<div class="auth-options"><button type="button" class="auth-link" id="otherCode">Войти по другой ссылке</button>
+<button type="button" class="auth-link subtle-link" id="forget" hidden>Забыть профиль</button></div>
+<div id="confirmForget" hidden><p>Удалить быстрый вход из этого браузера? Для следующего входа понадобится личная ссылка. Ваши планы и голоса сохранятся.</p>
+<button type="button" class="pill" id="confirmYes">Забыть на этом устройстве</button><button type="button" class="auth-link" id="confirmNo">Отмена</button></div>
+</section>
+<p id="feedback" role="status" aria-live="polite"></p>
+<small id="connection">Пока правки и фото остаются в этом браузере. Общая база ещё не подключена.</small>
+</form>
+</dialog>
 <dialog id="detail" aria-label="Подробности"><button class="x" aria-label="Закрыть">×</button><article></article></dialog>
 <noscript>Для просмотра путеводителя нужен JavaScript.</noscript>
 </body></html>

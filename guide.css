@@ -68,6 +68,40 @@ body:has(dialog[open]){overflow:hidden}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--milk:#19231f;--green:#eff3df;--ink:#f7f5eb;--muted:#b7c1b7;--paper:#23332b;--line:#425247;--clay:#f49e81}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 
+/* Вход в личную поездку */
+#access{width:min(94vw,455px);max-height:94dvh;box-shadow:0 24px 80px #10271a45}
+#access .auth-panel{padding:clamp(20px,5vw,32px)}
+#access .brand{font-size:30px}
+#access h2{margin:19px 0 16px;outline:none}
+#access p{font-size:16px;line-height:1.45}
+#access small{font-size:13px;line-height:1.45}
+#access section{padding:0}
+#access .pill{min-height:50px}
+#access .pill:disabled{opacity:.55;cursor:progress}
+#access .auth-link{min-height:44px;font-size:14px;color:var(--green);text-decoration:underline;text-underline-offset:4px;padding:6px 0}
+#access .subtle-link{color:var(--muted);font-weight:450}
+.auth-options{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:8px}
+#access #feedback:empty{display:none}
+#access #connection{border-top:1px solid var(--line);padding-top:13px;margin:12px 0 0}
+#access #key{margin-top:7px}
+#localProfiles{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 17px}
+#localProfiles>*{min-width:0;display:flex;flex:1;align-items:center;gap:7px;font-size:14px;padding:9px 10px 9px 8px;line-height:1.3;border-radius:15px;min-height:48px;overflow-wrap:anywhere;border:1px solid var(--line);text-align:left}
+#localProfiles>*:only-child{padding:0;border:0;font:600 17px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#localProfiles button[aria-pressed=true]{background:var(--green);color:var(--paper);border-color:var(--green)}
+#localProfiles .initial{background:#e8e2d3;color:#283e31;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;flex:none;font:italic 600 18px Georgia,serif}
+#localProfiles>*:only-child .initial{width:44px;height:44px;font-size:23px}
+#localProfiles [data-slot="m"] .initial{background:#efcdbd}
+#localProfiles [data-slot="p"] .initial{background:#c9dccc}
+#access #pin{font-size:32px;line-height:1;letter-spacing:.65em;text-indent:.65em;text-align:center;padding:0;height:65px;font-family:system-ui;margin:6px 0 16px}
+#pin:focus,#key:focus{outline:2px solid var(--green);outline-offset:2px}
+#saveChoice{display:flex;align-items:center;gap:12px;cursor:pointer;margin:1px 0 17px}
+#saveChoice input{width:22px;height:22px;accent-color:var(--green);margin:0}
+#saveChoice small{font-weight:400;margin:1px 0 0}
+#access #confirmForget p{font-size:14px}
+#access:has(#confirmForget:not([hidden])) :is(#pin,#pinLabel,#saveChoice,#unlock,.auth-options){display:none}
+@media(max-width:440px){#localProfiles button{flex-direction:column;text-align:center;padding-inline:5px;font-size:13px}#access .auth-options{justify-content:center;gap:0 14px}#access .auth-link{font-size:14px}}
+@media(max-height:600px){#access .auth-panel{padding:18px}#access h2{font-size:26px;margin:12px 0}#access #pin{height:48px}#localProfiles{margin-bottom:10px}}
+
 .ph-gallery{width:100%;min-width:0;--ph-height:clamp(280px,38vw,460px);color:var(--ink,var(--text))}
 .ph-stage{position:relative;line-height:1;height:var(--ph-height);border-radius:16px;overflow:hidden;background:#14241f;isolation:isolate}
 .ph-stage button,.ph-tail button,.ph-line button{font-family:Arial,sans-serif;cursor:pointer;border:none;padding:0;line-height:1}
