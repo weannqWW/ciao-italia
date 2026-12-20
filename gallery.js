@@ -1,7 +1,10 @@
-import {catalog} from './catalog.js'
+import {catalog,cats} from './catalog.js'
 import {photoIndex} from './photographs.js'
 import {experienceNotes} from './insights.js'
 const htmlText=s=>String(s??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]))
+const briefFilters=[['','Все'],[16,'Афиша'],[6,'Еда'],[13,'Активный отдых'],[4,'У воды'],[8,'Необычное'],[9,'Бесплатно']]
+export const activityBar=(sel,active='')=>`<div class="quick-picks" role="group" aria-label="Быстрый выбор">${briefFilters.map(([id,label])=>`<button type="button" ${sel}="${id}" aria-pressed="${String(id)===String(active)}">${label}</button>`).join('')}</div>`
+export const searchTerms=p=>[p.title,p.original,p.city,p.desc,...p.tags.map(t=>cats[t]),experienceNotes[p.id]?.see].join(' ').toLowerCase().replaceAll('ё','е')
 export function commonsInfo(record,width=1280){
  const [name,author,lic,w,h,caption,folder]=record
  const title=encodeURIComponent(name.normalize('NFC').replaceAll(' ','_')).replaceAll("'",'%27')
@@ -31,7 +34,8 @@ export function galleryAttribution(p,i){
 export const reviewNotes=p=>{
  const n=experienceNotes[p.id]
  if(!n)return ''
- return `<div class="why"><section><h3>Что посмотреть</h3><p>${htmlText(n.see)}</p></section><section><h3>Почему стоит</h3><p>${htmlText(n.worth)}</p></section><section><h3>Когда лучше пропустить</h3><p>${htmlText(n.skip)}</p></section></div>`
+ const advisory=p.tags.includes(16)?'<p class="ph-season">'+(p.id==='parcoDora'?'Анонс организатора. Проверьте стоимость и тип билета на выбранный день.':'По афише. Перед поездкой проверьте сезон 2027, условия входа и время. В описании учтены прошлые сезоны.')+'</p>':''
+ return `${advisory}<div class="why"><section><h3>Что посмотреть</h3><p>${htmlText(n.see)}</p></section><section><h3>Почему стоит</h3><p>${htmlText(n.worth)}</p></section><section><h3>Когда лучше пропустить</h3><p>${htmlText(n.skip)}</p></section></div>`
 }
 function galleryFrame(p,i,zoom=false){
  const rows=photoIndex[p.id],f=commonsInfo(rows[i])

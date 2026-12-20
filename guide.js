@@ -1,10 +1,12 @@
 import {catalog,cats,included} from './catalog.js'
 import {unlockBundle} from './box.js'
-import {installGallery,photoElement,galleryView,reviewNotes} from './gallery.js'
+import {installGallery,photoElement,galleryView,reviewNotes,activityBar,searchTerms} from './gallery.js'
 import {photoIndex} from './photographs.js'
+import {connection,projectURL} from './connection.js'
 installGallery()
 const $=s=>document.querySelector(s)
 const access=$('#access'),detail=$('#detail'),feedback=$('#feedback'),keyInput=$('#key')
+if(projectURL(connection))$('#connection').textContent='Личная ссылка открывает общий план семьи. Изменения передаются в зашифрованном виде.'
 const hash=new URLSearchParams(location.hash.slice(1)).get('open')
 if(hash||location.search)history.replaceState(null,'',location.pathname)
 const views=[['hero','Белладжо, озеро Комо'],[1,'Флоренция, Тоскана'],[2,'Венеция, Венето'],[0,'Милан, Ломбардия']]
@@ -18,19 +20,28 @@ function go(dir){
 $('#next').onclick=()=>go(1)
 $('#prev').onclick=()=>go(-1)
 const all=Object.values(catalog)
-const top=['roof','beach','venice','tram','fountain','piani','pizza','gondola','glass','david','stadium','view','gardens','idroscalo','vigilio','car','panino','rose']
+const top=['roof','beach','venice','tram','fountain','piani','pizza','interLive','glass','david','venetianRow','view','parcoDora','gelatoLab','gondola','chopinConcert','gardens','idroscalo','vigilio','car','panino','rose']
 const options=[...top.map(k=>catalog[k]),...all.filter(p=>!top.includes(p.id))]
 for(const c of new Set(all.map(p=>p.city)))$('#city').add(new Option(c,c))
 cats.forEach((s,i)=>$('#category').add(new Option(s,i)))
 const price=p=>included[p.id]?'По билету музея':p.price?'≈ '+p.price+' '+(p.currency==='EUR'?'€':'zł'):'Бесплатно'
 const stats=p=>`${p.min} мин · ${price(p)}${p.book?' · Бронь':''}`
 let results=[],count=12
+$('#quick').onclick=e=>{
+ const b=e.target.closest('[data-pick]')
+ if(!b)return
+ $('#category').value=$('#category').value===b.dataset.pick?'':b.dataset.pick
+ draw()
+}
 function draw(reset=true){
  if(reset)count=12
+ $('#quick').innerHTML=activityBar('data-pick',$('#category').value)
  const city=$('#city').value,cat=$('#category').value,query=$('#search').value.toLowerCase().trim()
- results=options.filter(p=>(!city||p.city===city)&&(!cat||p.tags.includes(+cat))&&[p.title,p.original,p.city,p.desc].join(' ').toLowerCase().includes(query))
+ results=options.filter(p=>(!city||p.city===city)&&(!cat||p.tags.includes(+cat))&&searchTerms(p).includes(query.replaceAll('ё','е')))
  $('.count').textContent=results.length?'Найдено мест и занятий · '+results.length:'Ничего не нашли. Попробуйте другой город или уберите фильтр.'
- $('#grid').innerHTML=results.slice(0,count).map(p=>`<button class="card" data-id="${p.id}"><div class="scene">${photoElement(p)}<i class="gallery-badge">${photoIndex[p.id].length} фото</i><span>${p.city}</span></div><h3>${p.title}</h3><small>${stats(p)}</small></button>`).join('')
+ if(reset)$('#grid').replaceChildren()
+ const cards=results.slice($('#grid').childElementCount,count).map(p=>`<button class="card" data-id="${p.id}"><div class="scene">${photoElement(p)}<i class="gallery-badge">${photoIndex[p.id].length} фото</i><span>${p.city}</span></div><h3>${p.title}</h3><small>${p.tags.includes(16)?'По афише · ':''}${stats(p)}</small></button>`).join('')
+ $('#grid').insertAdjacentHTML('beforeend',cards)
  $('#more').hidden=count>=results.length
 }
 $('#more').onclick=()=>{count+=12;draw(false)}
@@ -79,5 +90,5 @@ async function enter(input){
 $('#keyform').onsubmit=e=>{e.preventDefault();enter(keyInput.value)}
 draw()
 if(hash)enter(hash)
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})
 

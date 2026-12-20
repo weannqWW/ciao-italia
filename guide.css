@@ -122,3 +122,13 @@ dialog#detail{width:min(94vw,800px)}
 .ballot-tools .field{flex:1;min-width:min(175px,100%);margin:0}
 .like-text.liked{background:var(--green);color:white}
 @media(max-width:520px){.ballot-tools{gap:9px}.ballot-tools .field{flex:1 1 43%;min-width:0}.ballot-tools select{max-width:100%;text-overflow:ellipsis}.ballot-tools button{width:100%}}
+
+.quick-picks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 18px}
+.quick-picks button{font:550 14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;min-height:44px;background:transparent;border:1px solid var(--line);border-radius:24px;padding:8px 17px;color:var(--green);transition:background .18s}
+.quick-picks button:hover{border-color:var(--green)}
+.quick-picks button[aria-pressed=true]{color:var(--surface,var(--paper));background:var(--green);border-color:var(--green)}
+#quick .quick-picks{margin-top:20px;margin-bottom:0}
+#places #quick+.filters{margin-top:14px}
+.ph-season,.place-body p.ph-season{font:500 15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;border-left:3px solid var(--clay,var(--terra));color:var(--text,var(--ink));padding:5px 13px;margin:18px 0 8px}
+@media(max-width:640px){.quick-picks{gap:6px}.quick-picks button{padding:7px 12px;font-size:14px}.quick-picks button:first-child{display:none}.quick-picks button{flex-grow:1}.quick-picks button[aria-pressed=true]::after{content:" ×";margin-left:4px}}
+@media(prefers-reduced-motion:reduce){.quick-picks button{transition:none}}

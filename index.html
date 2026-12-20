@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#263d30">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://upload.wikimedia.org https://thumb.wikimedia.org https://tile.openstreetmap.org; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>CIAO! Family Travel</title>
 <link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="guide.css">
@@ -31,8 +31,9 @@
 <section class="wrap" id="places">
 <div class="heading"><h2>Открывай Италию</h2><button class="surprise" type="button">
 <svg viewBox="0 0 24 24"><path d="m10 4 2.6 7.4L20 14l-7.4 2.6L10 24l-2.6-7.4L0 14l7.4-2.6zM19 1v7m-3.5-3.5h7"/></svg>Удиви меня</button></div>
+<div id="quick"></div>
 <div class="filters">
-<input id="search" aria-label="Поиск по названию или городу" placeholder="Город, место или картина" type="search">
+<input id="search" aria-label="Поиск по названию или городу" placeholder="Место, событие или занятие" type="search">
 <select id="city" aria-label="Направление"><option value="">Все города</option></select>
 <select id="category" aria-label="Категория"><option value="">Все категории</option></select>
 </div>
@@ -46,7 +47,7 @@
 <p>Откройте личную ссылку от организатора или вставьте её сюда.</p>
 <label>Ссылка или код<input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="250"></label>
 <button class="pill" id="unlock">Открыть план</button><p id="feedback" role="status"></p>
-<small>На GitHub Pages правки и фото остаются в этом браузере. Для совместных изменений нужен семейный сервер.</small>
+<small id="connection">На GitHub Pages правки и фото остаются в этом браузере. Для совместных изменений нужен семейный сервер.</small>
 </form></dialog>
 <dialog id="detail" aria-label="Подробности"><button class="x" aria-label="Закрыть">×</button><article></article></dialog>
 <noscript>Для просмотра путеводителя нужен JavaScript.</noscript>
