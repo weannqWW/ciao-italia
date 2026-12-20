@@ -1,5 +1,8 @@
 import {catalog,cats,included} from './catalog.js'
 import {unlockBundle} from './box.js'
+import {installGallery,photoElement,galleryView,reviewNotes} from './gallery.js'
+import {photoIndex} from './photographs.js'
+installGallery()
 const $=s=>document.querySelector(s)
 const access=$('#access'),detail=$('#detail'),feedback=$('#feedback'),keyInput=$('#key')
 const hash=new URLSearchParams(location.hash.slice(1)).get('open')
@@ -15,7 +18,7 @@ function go(dir){
 $('#next').onclick=()=>go(1)
 $('#prev').onclick=()=>go(-1)
 const all=Object.values(catalog)
-const top=['roof','view','venice','beach','stairs','duomo']
+const top=['roof','beach','venice','tram','fountain','piani','pizza','gondola','glass','david','stadium','view','gardens','idroscalo','vigilio','car','panino','rose']
 const options=[...top.map(k=>catalog[k]),...all.filter(p=>!top.includes(p.id))]
 for(const c of new Set(all.map(p=>p.city)))$('#city').add(new Option(c,c))
 cats.forEach((s,i)=>$('#category').add(new Option(s,i)))
@@ -27,7 +30,7 @@ function draw(reset=true){
  const city=$('#city').value,cat=$('#category').value,query=$('#search').value.toLowerCase().trim()
  results=options.filter(p=>(!city||p.city===city)&&(!cat||p.tags.includes(+cat))&&[p.title,p.original,p.city,p.desc].join(' ').toLowerCase().includes(query))
  $('.count').textContent=results.length?'Найдено мест и занятий · '+results.length:'Ничего не нашли. Попробуйте другой город или уберите фильтр.'
- $('#grid').innerHTML=results.slice(0,count).map(p=>`<button class="card" data-id="${p.id}"><div class="scene"><img loading="lazy" src="assets/${p.img}.webp" alt=""><span>${p.city}</span></div><h3>${p.title}</h3><small>${stats(p)}</small></button>`).join('')
+ $('#grid').innerHTML=results.slice(0,count).map(p=>`<button class="card" data-id="${p.id}"><div class="scene">${photoElement(p)}<i class="gallery-badge">${photoIndex[p.id].length} фото</i><span>${p.city}</span></div><h3>${p.title}</h3><small>${stats(p)}</small></button>`).join('')
  $('#more').hidden=count>=results.length
 }
 $('#more').onclick=()=>{count+=12;draw(false)}
@@ -36,7 +39,7 @@ $('#grid').onclick=e=>{const card=e.target.closest('[data-id]');if(card)showPlac
 function showPlace(p){
  const coords=p.coords.join(',')
  const link=(url,title)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`
- $('article').innerHTML=`<img src="assets/${p.img}.webp" alt="${p.city}"><section><small>${p.city} · ${cats[p.tags[0]]}</small><h2>${p.title}</h2><i>${p.original}</i><p>${p.desc}</p><strong>${stats(p)}</strong><small>Ориентир за человека. Перед поездкой уточните цены и время работы.</small><div class="links">${link('https://www.google.com/maps/search/?api=1&query='+coords,'Google Maps')}${link('https://maps.apple.com/?q='+coords,'Apple Maps')}${p.url?link(p.url,'Сайт'):''}</div></section>`
+ $('article').innerHTML=`${galleryView(p)}<section class="place-body"><small>${p.city} · ${cats[p.tags[0]]}</small><h2>${p.title}</h2><i>${p.original}</i><p>${p.desc}</p><strong>${stats(p)}</strong>${reviewNotes(p)}<small>Ориентир за человека. Перед поездкой уточните цены и время работы.</small><div class="links">${link('https://www.google.com/maps/search/?api=1&query='+coords,'Google Maps')}${link('https://maps.apple.com/?q='+coords,'Apple Maps')}${p.url?link(p.url,'Сайт'):''}</div></section>`
  detail.showModal();detail.scrollTop=0
 }
 for(const btn of document.querySelectorAll('.surprise'))btn.onclick=()=>{const a=results.length>0?results:all;showPlace(a[Math.floor(Math.random()*a.length)])}
